@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معلومات الرحلة</title>
+<meta name="claude:search" content="Arabic right-to-left flight information landing page. Shows passenger name, airline, flight number, an approval status badge, route with airport codes, times, and editable details. Tap Edit to change any text, colors, corner shape or logo. Looks like a boarding-pass style flight status board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F1E36;
+    --ink-2:#1B2F4F;
+    --paper:#F3EDE2;--page-fg:#0F1E36;--page-muted:#5C6B82;
+    --card:#FFFFFF;
+    --line:#DDD2BF;
+    --muted:#5C6B82;
+    --accent:#F5B301;
+    --st-color:#1F8A5B;
+    --hero-bg:#0F1E36;--hero-fg:#fff;--hero-soft:#C5D0E0;--hero-r:28px;--card-r:14px;
+    --font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--page-fg);
+    font-family:var(--font);font-size:14px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:16px 20px 104px}
+
+  /* ---------- top bar ---------- */
+  .top{display:flex;align-items:center;gap:12px;padding:4px 4px 18px}
+  .logo{
+    width:48px;height:48px;flex:none;border-radius:14px;background:var(--ink);
+    display:grid;place-items:center;overflow:hidden;position:relative;
+  }
+  .logo.gone{display:none}
+  body.editing .logo.gone{display:grid;background:transparent;border:2px dashed var(--accent)}
+  .logo .plus{font-size:30px;line-height:1;color:var(--accent);font-weight:600}
+  .logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .logo svg{width:28px;height:28px}
+  .brand{font-weight:700;font-size:16px;line-height:1.25}
+  .tagline{color:var(--page-muted);font-size:12px;line-height:1.4}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:var(--hero-bg);color:var(--hero-fg);border-radius:var(--hero-r);
+    padding:32px clamp(20px,4vw,44px) 28px;position:relative;overflow:hidden;
+  }
+  .hero > *{position:relative;z-index:1}
+  .hero > .bgplane{ /* big faint plane in the corner */
+    position:absolute;z-index:0;inset-inline-start:24px;bottom:-56px;width:380px;height:380px;
+    color:var(--hero-fg);opacity:.09;transform:rotate(-52deg);pointer-events:none;
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:9px;padding:5px 14px 5px 15px;border-radius:999px;
+    background:var(--st-color);color:#fff;font-weight:600;font-size:13px;
+  }
+  .pill .dot{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.3)}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--st-color);box-shadow:0 0 0 4px color-mix(in srgb,var(--st-color) 30%,transparent)}
+  h1{font-size:clamp(21px,3.2vw,30px);line-height:1.25;margin:16px 0 8px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 32px}
+  h1 [data-k=h1en]{direction:ltr;unicode-bidi:isolate;text-align:left;margin-right:auto}
+  .lead{max-width:56ch;color:var(--hero-soft);margin:0 0 28px}
+
+  .route{display:flex;align-items:center;gap:clamp(12px,3vw,34px)}
+  .stop{min-width:0}
+  .code{
+    font-size:clamp(30px,5.5vw,48px);font-weight:700;line-height:1;letter-spacing:.04em;
+    direction:ltr;unicode-bidi:isolate;display:block;
+  }
+  .city{color:var(--hero-soft);font-size:13px;margin-top:4px}
+  .time{font-weight:600;font-size:15px;color:var(--accent);direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .stop.dest{text-align:left}
+  .stop.dest .code{margin-inline-start:auto}
+  .path{flex:1;position:relative;height:48px;min-width:60px}
+  .path::before{content:"";position:absolute;inset-inline:0;top:50%;border-top:2px dashed color-mix(in srgb,var(--hero-fg) 38%,transparent)}
+  .plane{
+    position:absolute;top:50%;right:50%;width:28px;height:28px;margin-top:-14px;margin-right:-14px;
+    color:var(--accent);transform:rotate(-90deg);
+    animation:fly 2.4s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes fly{from{right:0;margin-right:0}to{right:50%;margin-right:-14px}}
+  .meta{
+    margin-top:26px;display:flex;flex-wrap:wrap;gap:4px 24px;color:var(--hero-soft);font-size:12.5px;
+    border-top:1px solid color-mix(in srgb,var(--hero-fg) 16%,transparent);padding-top:14px;
+  }
+
+  .cdown{display:flex;gap:6px;margin-top:5px;direction:rtl}
+  .cdown .cu{
+    flex:1;min-width:0;text-align:center;padding:4px 2px 3px;border-radius:8px;
+    background:color-mix(in srgb,var(--accent) 15%,#fff);
+  }
+  .cdown .cu b{display:block;font-size:16px;line-height:1.25;font-weight:700;direction:ltr;font-variant-numeric:tabular-nums}
+  .cdown .cu span{display:block;font-size:10.5px;color:var(--muted);line-height:1.2}
+  .cdown .cdone{display:none;font-size:15px;font-weight:700;color:var(--st-color)}
+  .cdown.arrived .cu{display:none}
+  .cdown.arrived .cdone{display:block}
+  .arr-at{
+    font:600 13px var(--font);padding:4px 8px;border-radius:8px;border:1.5px solid var(--accent);
+    background:#fff;color:var(--ink);display:none;margin-top:6px;width:100%;
+  }
+  body.editing .arr-at{display:block}
+
+  /* ---------- sections ---------- */
+  .hd{flex:1;min-width:0}
+  .brandrow{display:flex;justify-content:space-between;align-items:baseline;gap:2px 16px;flex-wrap:wrap}
+  .en{direction:ltr;unicode-bidi:isolate;text-align:left;text-transform:uppercase;letter-spacing:.02em}
+  .st-text,#heroStatus{text-transform:uppercase}
+  body.editing .en:empty::before{content:"English";opacity:.4}
+  h2{font-size:17px;margin:32px 0 12px;font-weight:700;line-height:1.4;display:flex;justify-content:space-between;align-items:baseline;gap:2px 16px;flex-wrap:wrap}
+  body:not(.editing) h2.noText{display:none}
+  /* single info panel: status banner on top, two-column cells below */
+  .panel{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--card-r);overflow:hidden}
+  .pstat{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;
+    padding:12px 16px;background:var(--st-color);color:#fff;
+  }
+  .pstat .flabel{color:rgba(255,255,255,.82)}
+  .pst-body{min-width:0;flex:1}
+  .pverify{
+    display:flex;align-items:center;gap:12px;position:relative;padding:12px 16px;
+    background:#fff;color:var(--st-color);border-bottom:1px solid var(--line);
+  }
+  .pverify .flabel{color:var(--st-color)}
+  .vicon{flex:none;width:32px;height:32px;border-radius:50%;background:var(--st-color);color:#fff;display:grid;place-items:center}
+  .vicon svg{width:18px;height:18px}
+  .vvalue{font-size:16px;font-weight:700;line-height:1.3;color:var(--st-color);text-transform:uppercase;word-break:break-word}
+  .slabel{display:flex;justify-content:space-between;gap:12px;min-width:128px;font-size:12px;font-weight:600;color:var(--hero-soft);margin-bottom:6px}
+  .pst-body .st-text{font-size:16px;font-weight:700;line-height:1.3;display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+  .st-icon{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--st-color);display:grid;place-items:center}
+  .st-icon svg{width:18px;height:18px}
+  .cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-inline-end:-1px;margin-bottom:-1px}
+  .cell{position:relative;padding:11px 16px 10px;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .flabel{font-size:12px;color:var(--muted);line-height:1.4;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .fvalue{font-size:15px;font-weight:600;line-height:1.4;margin-top:2px;word-break:break-word}
+  .vrow{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+  .vrow .en{margin-right:auto}
+  .fvalue.ltr{direction:ltr;unicode-bidi:isolate;text-align:right}
+  .st-text{min-width:0}
+  .notes li{color:var(--ink)}
+
+  .notes{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:720px}
+  .notes li{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--card-r);padding:11px 16px;
+    display:flex;gap:12px;align-items:flex-start;position:relative;
+  }
+  .notes li::before{
+    content:"";flex:none;width:9px;height:9px;margin-top:8px;border-radius:3px;background:var(--accent);
+  }
+  .notes .txt{flex:1}
+
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--page-muted);font-size:12px}
+
+  /* ---------- edit mode ---------- */
+  body:not(.editing) .lead:empty,body:not(.editing) h2:empty,body:not(.editing) footer:empty,body:not(.editing) h1 span:empty{display:none}
+  body:not(.editing) footer:empty{border:0;margin:0;padding:0}
+  .lead:empty{min-height:1.6em}
+  .edit-only{display:none}
+  body.editing .edit-only,body.editing .bar .edit-only{display:inline-flex}
+  .bar .edit-only{display:none}
+  body.editing .bar .edit-only{display:inline-flex}
+  body.editing [data-k],body.editing [data-f],body.editing [data-n],body.editing [data-st]{
+    outline:1.5px dashed color-mix(in srgb,var(--accent) 80%,#888);outline-offset:3px;border-radius:4px;cursor:text;
+  }
+  body.editing .hero [data-k]{outline-color:color-mix(in srgb,var(--hero-fg) 55%,transparent)}
+  body.editing .pill [data-st]{outline-color:rgba(255,255,255,.7)}
+  body.editing [data-k]:focus,body.editing [data-f]:focus,body.editing [data-n]:focus,body.editing [data-st]:focus{outline:2px solid var(--accent);background:rgba(245,179,1,.1)}
+  body.editing .logo{cursor:pointer;outline:2px dashed var(--accent);outline-offset:3px}
+  body.editing .logo::after{
+    content:"تغيير";position:absolute;inset:auto 0 0 0;background:rgba(15,30,54,.82);color:#fff;
+    font-size:11px;text-align:center;line-height:18px;
+  }
+  body.editing .logo.gone::after{content:"إضافة";background:transparent;color:var(--ink)}
+  .x{
+    position:absolute;top:8px;inset-inline-end:8px;width:26px;height:26px;border-radius:50%;
+    border:0;background:#FDE8E8;color:#B42318;font:700 16px/1 var(--font);cursor:pointer;
+    display:none;place-items:center;
+  }
+  body.editing .x{display:grid}
+  .add{
+    margin-top:14px;border:1.5px dashed var(--accent);background:transparent;color:var(--ink);
+    padding:7px 14px;border-radius:10px;font:600 13px var(--font);cursor:pointer;
+  }
+  .sel{
+    font:600 14px var(--font);padding:5px 10px;border-radius:10px;border:1.5px solid var(--accent);
+    background:#fff;color:var(--ink);display:none;width:auto;min-width:150px;margin-inline-start:auto;
+  }
+  body.editing .sel{display:block}
+
+  /* ---------- toolbar ---------- */
+  .bar{
+    position:fixed;inset-inline:0;bottom:16px;margin:auto;width:max-content;max-width:calc(100% - 24px);
+    background:var(--ink);color:#fff;border-radius:18px;padding:8px;display:flex;gap:6px;flex-wrap:wrap;
+    justify-content:center;box-shadow:0 10px 30px rgba(15,30,54,.35);z-index:10;
+  }
+  .bar button,.bar label{
+    font:600 13px var(--font);color:#fff;background:transparent;border:0;padding:7px 12px;border-radius:12px;
+    cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  }
+  .bar button:hover,.bar label:hover{background:rgba(255,255,255,.12)}
+  .bar select{font:600 13px var(--font);background:var(--ink-2);color:#fff;border:0;border-radius:8px;padding:5px 8px;cursor:pointer}
+  .bar .primary{background:var(--accent);color:var(--ink)}
+  .bar .primary:hover{background:var(--accent);filter:brightness(1.07)}
+  .bar input[type=color]{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+  button:focus-visible,select:focus-visible,label:focus-within,.logo:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  @media (max-width:640px){
+    .route{flex-wrap:wrap}
+    .path{order:3;flex-basis:100%;height:44px}
+    .stop.dest{margin-inline-start:auto}
+    .hero{border-radius:min(var(--hero-r),32px)}
+  }
+  @media (prefers-reduced-motion:reduce){.plane{animation:none}}
+  @media print{
+    .bar,.x,.add{display:none!important}
+    body{background:#fff}
+    .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .wrap{padding-bottom:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo" id="logo" tabindex="0" role="img" aria-label="الشعار"></div>
+    <div class="hd">
+      <div class="brandrow"><span class="brand" data-k="brand"></span><span class="brand en" data-k="brandEn"></span></div>
+      <div class="tagline" data-k="tagline"></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <svg class="bgplane" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+    <span class="pill"><span class="dot"></span><span id="heroStatus" data-st="all"></span></span>
+    <h1><span data-k="h1"></span><span class="en" data-k="h1en"></span></h1>
+    <p class="lead" data-k="lead"></p>
+
+    <div class="route">
+      <div class="stop">
+        <div class="slabel"><span data-k="depLabel"></span><span class="en" data-k="depLabelEn"></span></div>
+        <span class="code" data-k="originCode"></span>
+        <div class="city" data-k="originCity"></div>
+        <span class="time" data-k="depTime"></span>
+      </div>
+      <div class="path" aria-hidden="true">
+        <svg class="plane" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+      </div>
+      <div class="stop dest">
+        <div class="slabel"><span data-k="arrLabel"></span><span class="en" data-k="arrLabelEn"></span></div>
+        <span class="code" data-k="destCode"></span>
+        <div class="city" data-k="destCity"></div>
+        <span class="time" data-k="arrTime"></span>
+      </div>
+    </div>
+
+    <div class="meta">
+      <span data-k="date"></span>
+      <span data-k="duration"></span>
+    </div>
+  </section>
+
+  <h2><span data-k="secDetails"></span><span class="en" data-k="secDetailsEn"></span></h2>
+  <div class="panel" id="grid"></div>
+  <button class="add edit-only" id="addField" type="button">+ إضافة حقل</button>
+
+  <h2><span data-k="secNotes"></span><span class="en" data-k="secNotesEn"></span></h2>
+  <ul class="notes" id="notes"></ul>
+  <button class="add edit-only" id="addNote" type="button">+ إضافة ملاحظة</button>
+
+  <footer data-k="footer"></footer>
+</div>
+
+<div class="bar" role="toolbar" aria-label="أدوات التعديل">
+  <button class="primary" id="toggle" type="button">تعديل الصفحة</button>
+  <label class="edit-only" title="لون التمييز"><input type="color" id="accent" aria-label="لون التمييز"> اللون</label>
+  <label class="edit-only" title="لون خلفية الصفحة"><input type="color" id="pageBg" aria-label="لون خلفية الصفحة"> الخلفية</label>
+  <label class="edit-only" title="لون القسم العلوي"><input type="color" id="heroBg" aria-label="لون القسم العلوي"> القسم العلوي</label>
+  <label class="edit-only">الشكل <select id="heroShape" aria-label="شكل الحواف">
+    <option value="0">حاد</option><option value="14">مستدير قليلاً</option><option value="28">مستدير</option><option value="56">دائري</option>
+  </select></label>
+  <button class="edit-only" id="clearLogo" type="button">حذف الشعار</button>
+  <button class="edit-only" id="reset" type="button">إعادة الضبط</button>
+  <button id="print" type="button">طباعة</button>
+</div>
+<input class="sr" type="file" id="file" accept="image/*" tabindex="-1">
+
+<script>
+(function(){
+  var KEY = "flight-landing-v1";
+
+  var STATUS = {
+    ontime:    {t:"معتمد | Approved",       c:"#1F8A5B"},
+    boarding:  {t:"بدأ الصعود",      c:"#B7791F"},
+    delayed:   {t:"متأخرة",          c:"#C2570C"},
+    cancelled: {t:"ملغاة",           c:"#B42318"},
+    departed:  {t:"أقلعت",           c:"#1D6FB8"},
+    landed:    {t:"هبطت",            c:"#0F766E"}
+  };
+
+  var DEFAULTS = {
+    texts:{
+      brand:"بوابة المسافر",
+      tagline:"معلومات رحلتك في مكان واحد",
+      h1:"رحلتك قريبة، وكل التفاصيل هنا",
+      h1en:"Your flight details",
+      lead:"راجع حالة الرحلة وبيانات الصعود قبل التوجه إلى المطار. يتم تحديث الحالة عند أي تغيير.",
+      originCode:"RUH", originCity:"الرياض", depTime:"14:35",
+      destCode:"DXB",   destCity:"دبي",     arrTime:"16:50",
+      date:"25 ديسمبر 2026",
+      duration:"مدة الرحلة 2 ساعة و15 دقيقة",
+      secDetails:"تفاصيل الرحلة",
+      secNotes:"قبل أن تغادر",
+      footer:"للاستفسار تواصل مع مكتب الخدمة: 000 000 000"
+    },
+    fields:[
+      {label:"اسم المسافر",  value:"محمد عبدالله", core:1},
+      {label:"شركة الطيران", value:"اسم شركة الطيران", core:1},
+      {label:"رقم الرحلة",   value:"XY 123", ltr:1, core:1},
+      {label:"الحالة",       status:1, core:1},
+      {label:"البوابة",      value:"B12", ltr:1},
+      {label:"المبنى",       value:"2", ltr:1},
+      {label:"المقعد",       value:"14A", ltr:1},
+      {label:"الدرجة",       value:"الاقتصادية"},
+      {label:"الأمتعة",      value:"23 كجم"},
+      {label:"رمز الحجز",    value:"K7P2QM", ltr:1}
+    ],
+    notes:[
+      "احضر إلى المطار قبل موعد الإقلاع بثلاث ساعات.",
+      "تأكد من صلاحية جواز السفر وبطاقة الصعود.",
+      "تُغلق البوابة قبل الإقلاع بـ 40 دقيقة."
+    ],
+    status:"ontime",
+    statusLabels:{},
+    hero:{bg:"#0F1E36", r:28},
+    bg:"#F3EDE2",
+    logoHidden:false,
+    logo:null,
+    accent:"#F5B301"
+  };
+
+  DEFAULTS = {"texts": {"brand": "معلومات التحقق", "tagline": "", "h1": "تفاصيل الرحلة", "lead": "", "originCode": "RUH", "originCity": "الرياض", "depTime": "14:35", "destCode": "CAIRO", "destCity": "القاهرة", "arrTime": "16:50", "date": "25 ديسمبر 2026", "duration": "مدة الرحلة 2 ساعة و15 دقيقة", "secDetails": "معلومات المسافر", "secNotes": "", "footer": "", "h1en": "FLIGHT DETAILS", "brandEn": "Verification Information", "secDetailsEn": "Passenger Information", "secNotesEn": "", "depLabel": "الإقلاع", "depLabelEn": "DEPARTURE", "arrLabel": "الوصول", "arrLabelEn": "ARRIVAL"}, "fields": [{"label": "اسم المسافر", "labelEn": "Passenger Name", "value": "أبجد هوز", "valueEn": "ABCDEF GHIJK", "core": 1}, {"label": "شركة الطيران", "labelEn": "Flight Co", "value": "اسم شركة الطيران", "valueEn": "", "core": 1}, {"label": "رقم الرحلة", "labelEn": "Flight No", "value": "", "valueEn": "XY 123", "core": 1}, {"label": "الحالة", "labelEn": "Status", "status": 1, "core": 1}, {"label": "التحقق من السماح بالصعود", "labelEn": "OK TO BOARD Verification", "value": "", "valueEn": "VERIFIED", "verify": 1}, {"label": "رمز الحجز", "labelEn": "PNR", "value": "", "valueEn": "K7P2QM"}, {"label": "رقم الجواز", "labelEn": "Passport No", "value": "", "valueEn": "PNXXXXXXXX0"}, {"label": "الجنسية", "labelEn": "Nationality", "value": "", "valueEn": "XXX"}, {"label": "تاريخ الوصول", "labelEn": "Arrival Date", "value": "", "valueEn": "YYYY-MM-DD"}, {"label": "موعد الوصول", "labelEn": "Arrival Time", "countdown": "2026-12-25T16:50"}], "notes": [], "status": "ontime", "logo": null, "accent": "#f0b000", "statusLabels": {"ontime": "معتمد | Approved ✓"}, "hero": {"bg": "#366b8c", "r": 14}, "logoHidden": true, "bg": "#fffdf5", "cdAdded": true}; // your saved edits, so every browser starts from them
+  DEFAULTS.cdAdded = true;
+  DEFAULTS = normalize(DEFAULTS);
+  var state = load();
+  var $ = function(s){return document.querySelector(s)};
+
+  function clone(o){return JSON.parse(JSON.stringify(o))}
+  var ARRIVAL_DEFAULT = "2026-12-25T16:50";
+
+  function splitEn(t, ar, en){
+    if(t[en] !== undefined) return;
+    var m = /^(.*?)\s*([A-Za-z].*)$/.exec(t[ar] || "");
+    if(m){ t[ar] = m[1].trim(); t[en] = m[2].trim(); } else { t[en] = ""; }
+  }
+  function normalize(s){
+    splitEn(s.texts, "brand", "brandEn");
+    splitEn(s.texts, "secDetails", "secDetailsEn");
+    splitEn(s.texts, "secNotes", "secNotesEn");
+    var T = {depLabel:"الإقلاع", depLabelEn:"DEPARTURE", arrLabel:"الوصول", arrLabelEn:"ARRIVAL"};
+    Object.keys(T).forEach(function(k){ if(s.texts[k] === undefined) s.texts[k] = T[k]; });
+    ["brandEn","secDetailsEn","secNotesEn","h1en"].forEach(function(k){      // spelling
+      if(s.texts[k]) s.texts[k] = s.texts[k].replace(/Informat(ins|ions)\b/gi, "Information");
+    });
+    s.fields.forEach(function(f){
+      if(f.labelEn === undefined || (f.labelEn === "" && (f.label || "").indexOf("|") > -1)){
+        var p = (f.label || "").split("|");
+        if(p.length > 1){ f.label = p[0].trim(); f.labelEn = p.slice(1).join("|").trim(); } else { f.labelEn = ""; }
+      }
+      if(f.valueEn === undefined && !f.status && f.countdown === undefined){
+        var v = String(f.value == null ? "" : f.value).replace(/\s+/g, " ").trim();
+        var mm = /^(.*?)\s*([A-Za-z].*)$/.exec(v);
+        if(mm){ f.value = mm[1].trim(); f.valueEn = mm[2].trim(); } else { f.value = v; f.valueEn = ""; }
+      }
+      if(f.labelEn) f.labelEn = f.labelEn.replace(/Informat(ins|ions)\b/gi, "Information");
+      if(f.verify === undefined && !f.status && /^\s*verified\s*$/i.test(f.value || "")) f.verify = 1;
+    });
+    return s;
+  }
+
+  function load(){
+    try{
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if(s && s.texts && s.fields && s.notes){
+        if(s.texts.h1en === undefined){
+          var m = /^(.*?)\s*([A-Za-z].*)$/.exec(s.texts.h1 || "");
+          if(m){ s.texts.h1 = m[1]; s.texts.h1en = m[2]; } else { s.texts.h1en = ""; }
+        }
+        s.bg = s.bg || DEFAULTS.bg;
+        s.statusLabels = s.statusLabels || {};
+        s.hero = s.hero || clone(DEFAULTS.hero);
+        if(!s.cdAdded && !s.fields.some(function(f){ return f.countdown !== undefined; })){
+          s.fields.push({label:"موعد الوصول | Arrival Time", countdown:ARRIVAL_DEFAULT});   // new field, added once
+        }
+        s.cdAdded = true;
+        return normalize(s);
+      }
+    }catch(e){}
+    return clone(DEFAULTS);
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){
+      console.warn("storage unavailable");
+    }
+  }
+
+  var DEFAULT_LOGO = '<svg viewBox="0 0 24 24" fill="#F5B301" style="transform:rotate(-45deg)"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
+
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+  function renderLogo(){
+    var el = $("#logo");
+    el.classList.toggle("gone", !!state.logoHidden);
+    el.innerHTML = state.logoHidden ? '<span class="plus">+</span>' : (state.logo ? '<img alt="" src="'+state.logo+'">' : DEFAULT_LOGO);
+  }
+
+  var P = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+  var PLANE = '<path fill="currentColor" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>';
+  function plane(deg){ return '<svg viewBox="0 0 24 24" style="transform:rotate('+deg+'deg)">'+PLANE+'</svg>'; }
+  var ICONS = {
+    ontime:    '<svg viewBox="0 0 24 24"><path '+P+' d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    delayed:   '<svg viewBox="0 0 24 24"><circle '+P+' cx="12" cy="12" r="8.5"/><path '+P+' d="M12 7.5V12l3 2"/></svg>',
+    cancelled: '<svg viewBox="0 0 24 24"><path '+P+' d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+    boarding:  plane(-90),
+    departed:  plane(-45),
+    landed:    plane(-135)
+  };
+
+  function statusLabel(){ return state.statusLabels[state.status] || STATUS[state.status].t; }
+
+  function renderStatus(){
+    var st = STATUS[state.status] || STATUS.ontime;
+    document.documentElement.style.setProperty("--st-color", st.c);
+    document.querySelectorAll(".st-icon").forEach(function(n){ n.innerHTML = ICONS[state.status] || ICONS.ontime; });
+    var label = statusLabel(), parts = splitStatus(label);
+    document.querySelectorAll('[data-st="ar"]').forEach(function(n){ if(n!==document.activeElement) n.textContent = parts[0]; });
+    document.querySelectorAll('[data-st="en"]').forEach(function(n){ if(n!==document.activeElement) n.textContent = parts[1]; });
+    document.querySelectorAll('[data-st="all"]').forEach(function(n){ if(n!==document.activeElement) n.textContent = label; });
+    return renderStatusRest();
+  }
+  function splitStatus(l){
+    var i = l.indexOf("|");
+    return i > -1 ? [l.slice(0,i).trim(), l.slice(i+1).trim()] : [l.trim(), ""];
+  }
+  function renderStatusRest(){
+    document.querySelectorAll(".sel").forEach(function(s){ s.value = state.status; });
+  }
+
+  function vals(f,i){
+    return '<span data-f="'+i+'.value">'+esc(f.value)+'</span>'+
+           '<span class="en" data-f="'+i+'.valueEn">'+esc(f.valueEn)+'</span>';
+  }
+  function lbl(f,i){
+    return '<div class="flabel"><span data-f="'+i+'.label">'+esc(f.label)+'</span>'+
+           '<span class="en" data-f="'+i+'.labelEn">'+esc(f.labelEn)+'</span></div>';
+  }
+
+  function renderFields(){
+    var banners = "", cells = "";
+    state.fields.forEach(function(f,i){
+      var del = '<button class="x" type="button" data-del="'+i+'" aria-label="حذف الحقل">×</button>';
+      if(f.status){
+        var opts = Object.keys(STATUS).map(function(k){
+          return '<option value="'+k+'">'+(state.statusLabels[k]||STATUS[k].t)+'</option>';
+        }).join("");
+        banners += '<div class="pstat">'+
+          '<span class="st-icon" aria-hidden="true"></span>'+
+          '<div class="pst-body">'+lbl(f,i)+
+          '<div class="st-text"><span data-st="ar"></span><span class="en" data-st="en"></span></div></div>'+
+          '<select class="sel" aria-label="تغيير الحالة">'+opts+'</select>'+del+'</div>';
+      }else if(f.verify){
+        banners += '<div class="pverify"><span class="vicon" aria-hidden="true">'+ICONS.ontime+'</span>'+
+          '<div class="pst-body">'+lbl(f,i)+'<div class="vrow vvalue">'+vals(f,i)+'</div></div>'+del+'</div>';
+      }else{
+        var val;
+        if(f.countdown !== undefined){
+          val = '<div class="cdown" data-cd="'+i+'" role="timer">'+
+            [["d","يوم"],["h","ساعة"],["m","دقيقة"],["s","ثانية"]].map(function(u){
+              return '<div class="cu"><b data-u="'+u[0]+'">00</b><span>'+u[1]+'</span></div>';
+            }).join("")+
+            '<div class="cdone">وصلت الرحلة ✓</div></div>'+
+            '<input class="arr-at" type="datetime-local" data-at="'+i+'" value="'+esc(f.countdown)+'" aria-label="موعد الوصول">';
+        }else{
+          val = '<div class="vrow fvalue">'+vals(f,i)+'</div>';
+        }
+        cells += '<div class="cell">'+del+
+          lbl(f,i)+val+'</div>';
+      }
+    });
+    $("#grid").innerHTML = banners + '<div class="cells">'+cells+'</div>';
+    document.querySelectorAll(".sel").forEach(function(s){
+      s.addEventListener("change", function(){ state.status = s.value; save(); renderStatus(); });
+    });
+    applyEditable();
+  }
+
+  function renderNotes(){
+    $("#notes").innerHTML = state.notes.map(function(n,i){
+      return '<li><div class="txt" data-n="'+i+'">'+esc(n)+'</div>'+
+             '<button class="x" type="button" data-deln="'+i+'" aria-label="حذف الملاحظة">×</button></li>';
+    }).join("");
+    applyEditable();
+  }
+
+  function syncHeads(){
+    document.querySelectorAll("h2").forEach(function(h){
+      var empty = ![].some.call(h.querySelectorAll("span"), function(n){ return n.textContent.trim(); });
+      h.classList.toggle("noText", empty);
+    });
+  }
+  function renderTexts(){
+    document.querySelectorAll("[data-k]").forEach(function(n){
+      n.textContent = state.texts[n.dataset.k] || "";
+    });
+    syncHeads();
+  }
+
+  function applyEditable(){
+    var on = document.body.classList.contains("editing");
+    document.querySelectorAll("[data-k],[data-f],[data-n],[data-st]").forEach(function(n){
+      if(on){ n.setAttribute("contenteditable","plaintext-only"); n.setAttribute("spellcheck","false"); }
+      else { n.removeAttribute("contenteditable"); }
+    });
+  }
+
+  function setAccent(){
+    document.documentElement.style.setProperty("--accent", state.accent);
+    $("#accent").value = state.accent;
+  }
+
+  function renderAll(){
+    renderTexts(); renderLogo(); renderFields(); renderNotes(); renderStatus(); setAccent(); applyHero(); applyBg();
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("input", function(e){
+    var t = e.target;
+    if(t.dataset.k){ state.texts[t.dataset.k] = t.textContent; syncHeads(); }
+    else if(t.dataset.f){
+      var p = t.dataset.f.split("."); state.fields[+p[0]][p[1]] = t.textContent;
+    }
+    else if(t.dataset.n){ state.notes[+t.dataset.n] = t.textContent; }
+    else if(t.hasAttribute("data-st")){
+      var kind = t.getAttribute("data-st"), label;
+      if(kind === "all"){ label = t.textContent; }
+      else{
+        var ar = document.querySelector('[data-st="ar"]').textContent.trim(),
+            en = document.querySelector('[data-st="en"]').textContent.trim();
+        label = en ? ar + " | " + en : ar;
+      }
+      state.statusLabels[state.status] = label;
+      var parts = splitStatus(label);
+      document.querySelectorAll('[data-st="all"]').forEach(function(n){ if(n!==t) n.textContent = label; });
+      if(kind === "all"){
+        document.querySelectorAll('[data-st="ar"]').forEach(function(n){ n.textContent = parts[0]; });
+        document.querySelectorAll('[data-st="en"]').forEach(function(n){ n.textContent = parts[1]; });
+      }
+      document.querySelectorAll(".sel option").forEach(function(o){ if(o.value===state.status) o.textContent = label; });
+    }
+    else return;
+    save();
+  });
+
+  // keep Enter from creating line breaks in short fields
+  document.addEventListener("keydown", function(e){
+    if(e.key==="Enter" && e.target.isContentEditable){ e.preventDefault(); e.target.blur(); }
+  });
+
+  document.addEventListener("click", function(e){
+    var d = e.target.closest("[data-del]");
+    if(d){ state.fields.splice(+d.dataset.del,1); save(); renderFields(); renderStatus(); return; }
+    var dn = e.target.closest("[data-deln]");
+    if(dn){ state.notes.splice(+dn.dataset.deln,1); save(); renderNotes(); return; }
+  });
+
+  $("#addField").addEventListener("click", function(){
+    state.fields.push({label:"عنوان جديد", labelEn:"", value:"القيمة", valueEn:""}); save(); renderFields(); renderStatus();
+    var last = document.querySelector("#grid .cell:last-child [data-f$='.label']"); if(last) last.focus();
+  });
+  $("#addNote").addEventListener("click", function(){
+    state.notes.push("ملاحظة جديدة"); save(); renderNotes();
+    var last = document.querySelector("#notes li:last-child .txt"); if(last) last.focus();
+  });
+
+  $("#toggle").addEventListener("click", function(){
+    var on = document.body.classList.toggle("editing");
+    this.textContent = on ? "تم" : "تعديل الصفحة";
+    applyEditable();
+  });
+
+  $("#accent").addEventListener("input", function(){ state.accent = this.value; setAccent(); save(); });
+
+  $("#logo").addEventListener("click", function(){
+    if(document.body.classList.contains("editing")) $("#file").click();
+  });
+  $("#logo").addEventListener("keydown", function(e){
+    if((e.key==="Enter"||e.key===" ") && document.body.classList.contains("editing")){ e.preventDefault(); $("#file").click(); }
+  });
+  $("#file").addEventListener("change", function(){
+    var f = this.files[0]; if(!f) return;
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function(){
+      var max = 256, r = Math.min(1, max/Math.max(img.width,img.height));
+      var c = document.createElement("canvas");
+      c.width = Math.round(img.width*r); c.height = Math.round(img.height*r);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      state.logo = c.toDataURL("image/png"); URL.revokeObjectURL(url);
+      state.logoHidden = false; save(); renderLogo();
+    };
+    img.src = url; this.value = "";
+  });
+  $("#clearLogo").addEventListener("click", function(){ state.logo = null; state.logoHidden = true; save(); renderLogo(); });
+
+  function lum(hex){
+    var c=[1,3,5].map(function(i){var v=parseInt(hex.substr(i,2),16)/255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});
+    return .2126*c[0]+.7152*c[1]+.0722*c[2];
+  }
+  function applyHero(){
+    var r = document.documentElement.style, h = state.hero, dark = lum(h.bg) < .4;
+    r.setProperty("--hero-bg", h.bg);
+    r.setProperty("--hero-fg", dark ? "#FFFFFF" : "#0F1E36");
+    r.setProperty("--hero-soft", dark ? "#C5D0E0" : "#44546B");
+    r.setProperty("--hero-r", h.r+"px");
+    r.setProperty("--card-r", Math.min(h.r/2, 24)+"px");
+    $("#heroBg").value = h.bg; $("#heroShape").value = String(h.r);
+  }
+  function applyBg(){
+    var r = document.documentElement.style, dark = lum(state.bg) < .4;
+    r.setProperty("--paper", state.bg);
+    r.setProperty("--page-fg", dark ? "#F3F5F8" : "#0F1E36");
+    r.setProperty("--page-muted", dark ? "#AEB9CC" : "#5C6B82");
+    $("#pageBg").value = state.bg;
+  }
+  $("#pageBg").addEventListener("input", function(){ state.bg = this.value; applyBg(); save(); });
+  $("#heroBg").addEventListener("input", function(){ state.hero.bg = this.value; applyHero(); save(); });
+  $("#heroShape").addEventListener("change", function(){ state.hero.r = +this.value; applyHero(); save(); });
+
+  $("#reset").addEventListener("click", function(){
+    var b = this;
+    if(!b.dataset.sure){
+      b.dataset.sure = "1"; b.textContent = "اضغط مرة أخرى للتأكيد";
+      setTimeout(function(){ delete b.dataset.sure; b.textContent = "إعادة الضبط"; }, 3500);
+      return;
+    }
+    delete b.dataset.sure; b.textContent = "إعادة الضبط";
+    state = clone(DEFAULTS); save(); renderAll();
+  });
+  $("#print").addEventListener("click", function(){ window.print(); });
+
+  /* ---------- arrival countdown (inside the passenger panel) ---------- */
+  function pad(n){ return (n<10?"0":"")+n; }
+  function tick(){
+    document.querySelectorAll("[data-cd]").forEach(function(box){
+      var f = state.fields[+box.dataset.cd], t = f ? new Date(f.countdown).getTime() : NaN;
+      var diff = isNaN(t) ? 0 : Math.floor((t - Date.now())/1000);
+      if(diff <= 0){ box.classList.add("arrived"); return; }
+      box.classList.remove("arrived");
+      var v = {d:Math.floor(diff/86400), h:Math.floor(diff%86400/3600), m:Math.floor(diff%3600/60), s:diff%60};
+      box.querySelectorAll("[data-u]").forEach(function(n){ n.textContent = pad(v[n.dataset.u]); });
+    });
+  }
+  document.addEventListener("input", function(e){
+    var t = e.target;
+    if(t.dataset && t.dataset.at !== undefined && t.value){
+      state.fields[+t.dataset.at].countdown = t.value; save(); tick();
+    }
+  });
+  var _renderFields = renderFields;
+  renderFields = function(){ _renderFields(); tick(); };
+  setInterval(tick, 1000);
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
