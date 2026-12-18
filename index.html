@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
+    --hp:clamp(20px,4vw,44px);
     --ink:#0F1E36;
     --ink-2:#1B2F4F;
     --paper:#F3EDE2;--page-fg:#0F1E36;--page-muted:#5C6B82;
@@ -31,7 +32,7 @@
   .wrap{max-width:1080px;margin:0 auto;padding:16px 20px 104px}
 
   /* ---------- top bar ---------- */
-  .top{display:flex;align-items:center;gap:12px;padding:4px 4px 18px}
+  .top{display:flex;align-items:center;gap:12px;padding:4px 4px 14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
   .logo{
     width:48px;height:48px;flex:none;border-radius:14px;background:var(--ink);
     display:grid;place-items:center;overflow:hidden;position:relative;
@@ -47,7 +48,7 @@
   /* ---------- hero ---------- */
   .hero{
     background:var(--hero-bg);color:var(--hero-fg);border-radius:var(--hero-r);
-    padding:32px clamp(20px,4vw,44px) 28px;position:relative;overflow:hidden;
+    padding:32px var(--hp) 28px;position:relative;overflow:hidden;
   }
   .hero > *{position:relative;z-index:1}
   .hero > .bgplane{ /* big faint plane in the corner */
@@ -73,8 +74,9 @@
   }
   .city{color:var(--hero-soft);font-size:13px;margin-top:4px}
   .time{font-weight:600;font-size:15px;color:var(--accent);direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .stop .code{text-align:right}
   .stop.dest{text-align:left}
-  .stop.dest .code{margin-inline-start:auto}
+  .stop.dest .code{text-align:left}
   .path{flex:1;position:relative;height:48px;min-width:60px}
   .path::before{content:"";position:absolute;inset-inline:0;top:50%;border-top:2px dashed color-mix(in srgb,var(--hero-fg) 38%,transparent)}
   .plane{
@@ -113,16 +115,21 @@
   h2{font-size:17px;margin:32px 0 12px;font-weight:700;line-height:1.4;display:flex;justify-content:space-between;align-items:baseline;gap:2px 16px;flex-wrap:wrap}
   body:not(.editing) h2.noText{display:none}
   /* single info panel: status banner on top, two-column cells below */
-  .panel{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--card-r);overflow:hidden}
+  .panel{
+    background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--card-r);overflow:hidden;
+    box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 8%,transparent),0 20px 30px -26px color-mix(in srgb,var(--ink) 55%,transparent);
+  }
   .pstat{
     display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;
-    padding:12px 16px;background:var(--st-color);color:#fff;
+    padding:13px 16px;color:#fff;
+    background:linear-gradient(100deg,var(--st-color),color-mix(in srgb,var(--st-color) 80%,#000));
   }
   .pstat .flabel{color:rgba(255,255,255,.82)}
   .pst-body{min-width:0;flex:1}
   .pverify{
     display:flex;align-items:center;gap:12px;position:relative;padding:12px 16px;
-    background:#fff;color:var(--st-color);border-bottom:1px solid var(--line);
+    background:color-mix(in srgb,var(--st-color) 5%,#fff);color:var(--st-color);border-bottom:1px solid var(--line);
+    border-inline-start:4px solid var(--st-color);padding-inline-start:12px;
   }
   .pverify .flabel{color:var(--st-color)}
   .vicon{flex:none;width:32px;height:32px;border-radius:50%;background:var(--st-color);color:#fff;display:grid;place-items:center}
@@ -133,9 +140,9 @@
   .st-icon{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--st-color);display:grid;place-items:center}
   .st-icon svg{width:18px;height:18px}
   .cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-inline-end:-1px;margin-bottom:-1px}
-  .cell{position:relative;padding:11px 16px 10px;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .cell{position:relative;padding:12px 16px 11px;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line)}
   .flabel{font-size:12px;color:var(--muted);line-height:1.4;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  .fvalue{font-size:15px;font-weight:600;line-height:1.4;margin-top:2px;word-break:break-word}
+  .fvalue{font-size:15px;font-weight:600;line-height:1.4;margin-top:3px;word-break:break-word}
   .vrow{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
   .vrow .en{margin-right:auto}
   .fvalue.ltr{direction:ltr;unicode-bidi:isolate;text-align:right}
@@ -213,6 +220,7 @@
     .path{order:3;flex-basis:100%;height:44px}
     .stop.dest{margin-inline-start:auto}
     .hero{border-radius:min(var(--hero-r),32px)}
+    .hero > .bgplane{width:210px;height:210px;bottom:-34px;inset-inline-start:14px}
   }
   @media (prefers-reduced-motion:reduce){.plane{animation:none}}
   @media print{
@@ -328,7 +336,7 @@
     accent:"#F5B301"
   };
 
-  DEFAULTS = {"texts": {"brand": "معلومات التحقق", "tagline": "", "h1": "تفاصيل الرحلة", "lead": "", "originCode": "RUH", "originCity": "الرياض", "depTime": "14:35", "destCode": "CAIRO", "destCity": "القاهرة", "arrTime": "16:50", "date": "25 ديسمبر 2026", "duration": "مدة الرحلة 2 ساعة و15 دقيقة", "secDetails": "معلومات المسافر", "secNotes": "", "footer": "", "h1en": "FLIGHT DETAILS", "brandEn": "Verification Information", "secDetailsEn": "Passenger Information", "secNotesEn": "", "depLabel": "الإقلاع", "depLabelEn": "DEPARTURE", "arrLabel": "الوصول", "arrLabelEn": "ARRIVAL"}, "fields": [{"label": "اسم المسافر", "labelEn": "Passenger Name", "value": "أبجد هوز", "valueEn": "ABCDEF GHIJK", "core": 1}, {"label": "شركة الطيران", "labelEn": "Flight Co", "value": "اسم شركة الطيران", "valueEn": "", "core": 1}, {"label": "رقم الرحلة", "labelEn": "Flight No", "value": "", "valueEn": "XY 123", "core": 1}, {"label": "الحالة", "labelEn": "Status", "status": 1, "core": 1}, {"label": "التحقق من السماح بالصعود", "labelEn": "OK TO BOARD Verification", "value": "", "valueEn": "VERIFIED", "verify": 1}, {"label": "رمز الحجز", "labelEn": "PNR", "value": "", "valueEn": "K7P2QM"}, {"label": "رقم الجواز", "labelEn": "Passport No", "value": "", "valueEn": "PNXXXXXXXX0"}, {"label": "الجنسية", "labelEn": "Nationality", "value": "", "valueEn": "XXX"}, {"label": "تاريخ الوصول", "labelEn": "Arrival Date", "value": "", "valueEn": "YYYY-MM-DD"}, {"label": "موعد الوصول", "labelEn": "Arrival Time", "countdown": "2026-12-25T16:50"}], "notes": [], "status": "ontime", "logo": null, "accent": "#f0b000", "statusLabels": {"ontime": "معتمد | Approved ✓"}, "hero": {"bg": "#366b8c", "r": 14}, "logoHidden": true, "bg": "#fffdf5", "cdAdded": true}; // your saved edits, so every browser starts from them
+  DEFAULTS = {"texts": {"brand": "معلومات التحقق", "tagline": "", "h1": "تفاصيل الرحلة", "lead": "", "originCode": "RUH", "originCity": "الرياض", "depTime": "14:35", "destCode": "CAI", "destCity": "القاهرة", "arrTime": "16:50", "date": "25 ديسمبر 2026", "duration": "مدة الرحلة 2 ساعة و15 دقيقة", "secDetails": "معلومات المسافر", "secNotes": "", "footer": "", "h1en": "FLIGHT DETAILS", "brandEn": "Verification Information", "secDetailsEn": "Passenger Information", "secNotesEn": "", "depLabel": "الإقلاع", "depLabelEn": "DEPARTURE", "arrLabel": "الوصول", "arrLabelEn": "ARRIVAL"}, "fields": [{"label": "اسم المسافر", "labelEn": "Passenger Name", "value": "أبجد هوز", "valueEn": "ABCDEF GHIJK", "core": 1}, {"label": "شركة الطيران", "labelEn": "Flight Co", "value": "اسم شركة الطيران", "valueEn": "AIRLINE NAME", "core": 1}, {"label": "رقم الرحلة", "labelEn": "Flight No", "value": "", "valueEn": "XY 123", "core": 1}, {"label": "الحالة", "labelEn": "Status", "status": 1, "core": 1}, {"label": "التحقق من السماح بالصعود", "labelEn": "OK TO BOARD Verification", "value": "مسموح", "valueEn": "ALLOWED", "verify": 1}, {"label": "رمز الحجز", "labelEn": "PNR", "value": "", "valueEn": "K7P2QM"}, {"label": "رقم الجواز", "labelEn": "Passport No", "value": "", "valueEn": "PNXXXXXXXX0"}, {"label": "الجنسية", "labelEn": "Nationality", "value": "", "valueEn": "XXX"}, {"label": "تاريخ الوصول", "labelEn": "Arrival Date", "value": "", "valueEn": "YYYY-MM-DD"}, {"label": "موعد الوصول", "labelEn": "Arrival Time", "countdown": "2026-12-25T16:50"}], "notes": [], "status": "ontime", "logo": null, "accent": "#f0b000", "statusLabels": {"ontime": "معتمد | Approved ✓"}, "hero": {"bg": "#366b8c", "r": 14}, "logoHidden": true, "bg": "#fffdf5", "cdAdded": true, "mig2": true, "mig3": true, "mig4": true}; // your saved edits, so every browser starts from them
   DEFAULTS.cdAdded = true;
   DEFAULTS = normalize(DEFAULTS);
   var state = load();
@@ -364,6 +372,26 @@
       if(f.labelEn) f.labelEn = f.labelEn.replace(/Informat(ins|ions)\b/gi, "Information");
       if(f.verify === undefined && !f.status && /^\s*verified\s*$/i.test(f.value || "")) f.verify = 1;
     });
+    if(!s.mig2){                       // one-time: add the missing Arabic / English counterparts
+      s.fields.forEach(function(f){
+        if(f.verify && !f.value && /^\s*verified\s*$/i.test(f.valueEn || "")) f.value = "مسموح";
+        if(f.label === "شركة الطيران" && f.value && !f.valueEn) f.valueEn = "AIRLINE NAME";
+      });
+      s.mig2 = true;
+    }
+    if(!s.mig3){                       // one-time: VERIFIED / مؤكد  ->  ALLOWED / مسموح
+      s.fields.forEach(function(f){
+        if(f.verify){
+          if(/^\s*verified\s*$/i.test(f.valueEn || "")) f.valueEn = "ALLOWED";
+          if((f.value || "").trim() === "مؤكد") f.value = "مسموح";
+        }
+      });
+      s.mig3 = true;
+    }
+    if(!s.mig4){                       // one-time: airport code CAIRO -> CAI
+      if(s.texts && /^\s*cairo\s*$/i.test(s.texts.destCode || "")) s.texts.destCode = "CAI";
+      s.mig4 = true;
+    }
     return s;
   }
 
@@ -460,8 +488,7 @@
 
   function renderNotes(){
     $("#notes").innerHTML = state.notes.map(function(n,i){
-      return '<li><div class="txt" data-n="'+i+'">'+esc(n)+'</div>'+
-             '</li>';
+      return '<li><div class="txt" data-n="'+i+'">'+esc(n)+'</div>'+'</li>';
     }).join("");
     applyEditable();
   }
